@@ -25,7 +25,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function Header() {
+const staffNotifications = [
+  { title: "Six follow-ups are overdue", description: "Review assignments requiring attention." },
+  { title: "Attendance record completed", description: "Sunday Main Service was recorded." },
+];
+
+export function Header({
+  breadcrumbRoot = "Ministry Hub",
+  churchName = "Kampala Community Church",
+  notifications = staffNotifications,
+  profileHref = "/profile",
+  signOutHref = "/login",
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
@@ -41,7 +52,7 @@ export function Header() {
       <Separator orientation="vertical" className="h-4" />
       <Breadcrumb className="flex-1">
         <BreadcrumbList>
-          <BreadcrumbItem className="hidden sm:inline-flex">Ministry Hub</BreadcrumbItem>
+          <BreadcrumbItem className="hidden sm:inline-flex">{breadcrumbRoot}</BreadcrumbItem>
           <BreadcrumbSeparator className="hidden sm:block" />
           <BreadcrumbItem>
             <BreadcrumbPage>{title}</BreadcrumbPage>
@@ -50,27 +61,25 @@ export function Header() {
       </Breadcrumb>
       <div className="hidden items-center gap-2 text-sm font-medium lg:flex">
         <Church className="size-4 text-primary" />
-        Kampala Community Church
+        {churchName}
       </div>
       <Separator orientation="vertical" className="hidden h-5 lg:block" />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="relative" aria-label="Open notifications">
             <Bell />
-            <Badge className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full p-0 text-[10px]">3</Badge>
+            {notifications.length ? <Badge className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full p-0 text-[10px]">{notifications.length}</Badge> : null}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-80">
           <DropdownMenuLabel>Notifications</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="flex-col items-start gap-1 py-3">
-            <span className="font-medium">Six follow-ups are overdue</span>
-            <span className="text-xs text-muted-foreground">Review assignments requiring attention.</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="flex-col items-start gap-1 py-3">
-            <span className="font-medium">Attendance record completed</span>
-            <span className="text-xs text-muted-foreground">Sunday Main Service was recorded.</span>
-          </DropdownMenuItem>
+          {notifications.length ? notifications.map((notification) => (
+            <DropdownMenuItem key={notification.title} className="flex-col items-start gap-1 py-3">
+              <span className="font-medium">{notification.title}</span>
+              <span className="text-xs text-muted-foreground">{notification.description}</span>
+            </DropdownMenuItem>
+          )) : <DropdownMenuItem disabled>No new notifications</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>
       <ThemeToggle />
@@ -84,9 +93,9 @@ export function Header() {
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuLabel>{user?.role || "Account"}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild><Link href="/profile"><UserRound />Profile</Link></DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => { logout(); router.push("/login"); }}><LogOut />Sign out</DropdownMenuItem>
+          {profileHref ? <DropdownMenuItem asChild><Link href={profileHref}><UserRound />Profile</Link></DropdownMenuItem> : null}
+          {profileHref ? <DropdownMenuSeparator /> : null}
+          <DropdownMenuItem onClick={() => { logout(); router.push(signOutHref); }}><LogOut />Sign out</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import {
   CalendarDays, CheckCircle2, Church, Clock3, MapPin, Network,
-  ShieldCheck, Sparkles, UserRoundCheck,
+  ShieldCheck, UserRoundCheck,
 } from "lucide-react";
+import { PageHeader, ResponsiveGrid } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,39 +53,24 @@ export function MemberDashboard() {
   const { member, summary, ministries, upcomingEvents, recentAttendance } = dashboard;
 
   return (
-    <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-sidebar px-6 py-8 text-sidebar-foreground shadow-xl sm:px-8 lg:px-10 lg:py-10">
-        <div aria-hidden className="absolute -top-24 right-0 size-72 rounded-full bg-sidebar-primary/20 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-28 left-1/3 size-64 rounded-full bg-accent/15 blur-3xl" />
-        <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl space-y-3">
-            <Badge className="border-white/10 bg-white/10 text-white hover:bg-white/10">
-              <Sparkles />Your member space
-            </Badge>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{greeting()}, {member.firstName}.</h1>
-            <p className="max-w-xl text-sm leading-6 text-sidebar-foreground/70 sm:text-base">
-              Welcome to your Ministry Hub. Stay connected with your church branch, ministries, attendance, and upcoming events.
-            </p>
-          </div>
-          <div className="grid min-w-64 gap-2 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
-            <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-sidebar-foreground/60">Membership number</span>
-              <span className="font-semibold">{member.membershipNumber}</span>
-            </div>
-            <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-sidebar-foreground/60">Home branch</span>
-              <span className="font-semibold">{member.branch || "Not assigned"}</span>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="material-dashboard mx-auto flex w-full max-w-[1600px] flex-col gap-8">
+      <PageHeader
+        title={`${greeting()}, ${member.firstName}`}
+        description="Stay connected with your church branch, ministries, attendance, and upcoming events."
+        actions={(
+          <>
+            <Badge variant="outline">{member.membershipNumber}</Badge>
+            <Badge variant="secondary"><Church />{member.branch || "Branch not assigned"}</Badge>
+          </>
+        )}
+      />
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard icon={UserRoundCheck} label="Membership" value={member.status} detail={member.dateJoined ? `Member since ${formatDate(member.dateJoined)}` : "Active church record"} tone="primary" />
-        <SummaryCard icon={Network} label="My ministries" value={String(summary.ministryCount)} detail={summary.ministryCount === 1 ? "Ministry assignment" : "Ministry assignments"} tone="accent" />
-        <SummaryCard icon={CalendarDays} label="Upcoming events" value={String(summary.upcomingEventCount)} detail="For your branch and church" tone="violet" />
-        <SummaryCard icon={CheckCircle2} label="Attendance" value={summary.attendanceRate === null ? "—" : `${summary.attendanceRate}%`} detail={summary.attendanceRecorded ? "Last 90 days" : "No attendance recorded yet"} tone="success" />
-      </section>
+      <ResponsiveGrid>
+        <StatCard icon={UserRoundCheck} title="Membership" value={member.status} detail={member.dateJoined ? `Member since ${formatDate(member.dateJoined)}` : "Active church record"} />
+        <StatCard icon={Network} title="My ministries" value={String(summary.ministryCount)} detail={summary.ministryCount === 1 ? "Ministry assignment" : "Ministry assignments"} />
+        <StatCard icon={CalendarDays} title="Upcoming events" value={String(summary.upcomingEventCount)} detail="For your branch and church" />
+        <StatCard icon={CheckCircle2} title="Attendance" value={summary.attendanceRate === null ? "—" : `${summary.attendanceRate}%`} detail={summary.attendanceRecorded ? "Last 90 days" : "No attendance recorded yet"} />
+      </ResponsiveGrid>
 
       <section className="grid items-start gap-6 lg:grid-cols-[1.35fr_0.65fr]">
         <Card>
@@ -166,27 +153,6 @@ export function MemberDashboard() {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-function SummaryCard({ icon: Icon, label, value, detail, tone }) {
-  const tones = {
-    primary: "bg-primary/10 text-primary",
-    accent: "bg-accent/10 text-accent",
-    violet: "bg-violet-500/10 text-violet-500",
-    success: "bg-success/10 text-success",
-  };
-  return (
-    <Card className="gap-4">
-      <CardContent className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
-        </div>
-        <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}><Icon className="size-5" /></span>
-      </CardContent>
-    </Card>
   );
 }
 
