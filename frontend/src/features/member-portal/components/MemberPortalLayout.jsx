@@ -8,7 +8,7 @@ export function MemberPortalLayout({ children }) {
       headerProps={{
         breadcrumbRoot: "Member Portal",
         notifications: [],
-        profileHref: null,
+        profileHref: "/member/profile",
         signOutHref: "/",
       }}
     >

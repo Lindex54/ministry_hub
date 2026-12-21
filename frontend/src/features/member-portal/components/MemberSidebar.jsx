@@ -39,7 +39,7 @@ const navigation = [
     title: "My Account",
     icon: UserRound,
     items: [
-      { title: "My profile", icon: UserRound },
+      { title: "My profile", href: "/member/profile", icon: UserRound },
       { title: "Account & security", icon: LockKeyhole },
     ],
   },
@@ -85,7 +85,7 @@ export function MemberSidebar(props) {
                 }
 
                 return (
-                  <Collapsible key={entry.title} defaultOpen={entry.defaultOpen} className="group/collapsible">
+                  <Collapsible key={entry.title} defaultOpen={entry.defaultOpen || entry.items.some((item) => item.href === pathname)} className="group/collapsible">
                     <SidebarMenuItem>
                       <CollapsibleTrigger asChild>
                         <SidebarMenuButton tooltip={entry.title} className="h-10 rounded-lg">
@@ -97,10 +97,18 @@ export function MemberSidebar(props) {
                         <SidebarMenuSub>
                           {entry.items.map((item) => (
                             <SidebarMenuSubItem key={item.title}>
-                              <SidebarMenuSubButton aria-disabled="true" className="pr-12 opacity-65">
-                                <item.icon /><span>{item.title}</span>
-                              </SidebarMenuSubButton>
-                              <SidebarMenuBadge className="top-1 text-[9px] text-sidebar-foreground/60">Soon</SidebarMenuBadge>
+                              {item.href ? (
+                                <SidebarMenuSubButton asChild isActive={pathname === item.href}>
+                                  <Link href={item.href}><item.icon /><span>{item.title}</span></Link>
+                                </SidebarMenuSubButton>
+                              ) : (
+                                <>
+                                  <SidebarMenuSubButton aria-disabled="true" className="pr-12 opacity-65">
+                                    <item.icon /><span>{item.title}</span>
+                                  </SidebarMenuSubButton>
+                                  <SidebarMenuBadge className="top-1 text-[9px] text-sidebar-foreground/60">Soon</SidebarMenuBadge>
+                                </>
+                              )}
                             </SidebarMenuSubItem>
                           ))}
                         </SidebarMenuSub>
