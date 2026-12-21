@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
-  CheckCircle2, Clock3, Eye, EyeOff, KeyRound, Laptop, Loader2,
+  CheckCircle2, ChevronLeft, ChevronRight, Clock3, Eye, EyeOff, KeyRound, Laptop, Loader2,
   LockKeyhole, Mail, MapPin, ShieldCheck, UserRound, XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -74,12 +74,16 @@ export function MemberSecurity() {
   const [error, setError] = useState(null);
   const [changing, setChanging] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [activityPage, setActivityPage] = useState(1);
+  const [loadingActivity, setLoadingActivity] = useState(false);
   const form = useForm({ resolver: zodResolver(passwordSchema), defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" } });
 
   const loadSecurity = useCallback(async () => {
-    try { setData(await api("/member-security")); setError(null); }
+    setLoadingActivity(true);
+    try { setData(await api(`/member-security?page=${activityPage}`)); setError(null); }
     catch (requestError) { setError(requestError); }
-  }, []);
+    finally { setLoadingActivity(false); }
+  }, [activityPage]);
 
   useEffect(() => { loadSecurity(); }, [loadSecurity]);
 
@@ -110,9 +114,9 @@ export function MemberSecurity() {
       <StatCard title="Last sign-in" value={account.lastLoginAt ? new Intl.DateTimeFormat("en-UG", { month: "short", day: "numeric" }).format(new Date(account.lastLoginAt)) : "—"} detail={dateTime(account.lastLoginAt)} icon={Clock3} />
     </ResponsiveGrid>
 
-    <div className="grid items-start gap-6 xl:grid-cols-[0.85fr_1.15fr]">
-      <div className="space-y-6">
-        <Card>
+    <div className="grid items-stretch gap-6 xl:grid-cols-[0.85fr_1.15fr]">
+      <div className="flex h-full flex-col gap-6">
+        <Card className="flex-1">
           <CardHeader><CardTitle>Account details</CardTitle><CardDescription>These are the credentials and access details linked to your member account.</CardDescription></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
             <AccountDetail icon={UserRound} label="Full name" value={account.name} />
@@ -135,7 +139,7 @@ export function MemberSecurity() {
         </Card>
       </div>
 
-      <div className="space-y-6">
+      <div className="flex h-full flex-col gap-6">
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><LockKeyhole className="size-5 text-primary" />Change password</CardTitle><CardDescription>Confirm your current password before choosing a new one.</CardDescription></CardHeader>
           <CardContent>
@@ -154,18 +158,26 @@ export function MemberSecurity() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="flex flex-1 flex-col">
           <CardHeader><CardTitle>Recent security activity</CardTitle><CardDescription>Recent sign-ins and password changes for this account.</CardDescription></CardHeader>
-          <CardContent>
-            {activity.length ? <div className="divide-y rounded-xl border">
-              {activity.map((entry) => <div key={entry.id} className="flex items-start gap-3 p-4">
+          <CardContent className="flex flex-1 flex-col">
+            {activity.data.length ? <div className={`divide-y rounded-xl border transition-opacity ${loadingActivity ? "opacity-60" : "opacity-100"}`}>
+              {activity.data.map((entry) => <div key={entry.id} className="flex items-start gap-3 p-4">
                 <span className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full ${entry.outcome === "Success" ? "bg-emerald-500/10 text-emerald-500" : "bg-destructive/10 text-destructive"}`}>
                   {entry.outcome === "Success" ? <CheckCircle2 className="size-4" /> : <XCircle className="size-4" />}
                 </span>
                 <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{entry.type}</p><Badge variant={entry.outcome === "Success" ? "secondary" : "destructive"}>{entry.outcome}</Badge></div><p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><Laptop className="size-3" />{deviceName(entry.userAgent)}</p><p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3" />{entry.ipAddress || "Location unavailable"}</p></div>
                 <time className="shrink-0 text-right text-xs text-muted-foreground">{dateTime(entry.createdAt)}</time>
               </div>)}
-            </div> : <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-center text-muted-foreground"><ShieldCheck className="size-8" /><p className="text-sm">No security activity has been recorded yet.</p></div>}
+            </div> : <div className="flex min-h-40 flex-1 flex-col items-center justify-center gap-3 text-center text-muted-foreground"><ShieldCheck className="size-8" /><p className="text-sm">No security activity has been recorded yet.</p></div>}
+            {activity.pagination.total > 0 ? <div className="mt-auto flex flex-col gap-2 border-t pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+              <span>Showing {activity.data.length} of {activity.pagination.total} activities</span>
+              <div className="flex items-center gap-2">
+                <span>Page {activity.pagination.page} of {activity.pagination.totalPages}</span>
+                <Button type="button" variant="outline" size="icon-sm" aria-label="Previous security activity page" onClick={() => setActivityPage((current) => Math.max(1, current - 1))} disabled={loadingActivity || activity.pagination.page <= 1}><ChevronLeft /></Button>
+                <Button type="button" variant="outline" size="icon-sm" aria-label="Next security activity page" onClick={() => setActivityPage((current) => Math.min(activity.pagination.totalPages, current + 1))} disabled={loadingActivity || activity.pagination.page >= activity.pagination.totalPages}><ChevronRight /></Button>
+              </div>
+            </div> : null}
           </CardContent>
         </Card>
       </div>

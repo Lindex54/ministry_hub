@@ -4,8 +4,9 @@ import { AppError } from "../../utils/AppError.js";
 const accountMatch = `(al.user_id = ? OR (al.user_id IS NULL AND (
   al.actor_username = ? OR al.actor_name = ? OR al.actor_name = ?
 )))`;
+const ACTIVITY_PAGE_SIZE = 4;
 
-export async function getMemberSecurityData(userId) {
+export async function getMemberSecurityData(userId, page = 1) {
   const pool = getPool();
   const [[account]] = await pool.query(
     `SELECT u.id, u.name, u.username, u.email, u.status, u.last_login_at, u.created_at,
@@ -30,16 +31,25 @@ export async function getMemberSecurityData(userId) {
     matchParams
   );
 
+  const activityFilter = `${accountMatch}
+    AND (al.action IN ('Login', 'Logout', 'Password change')
+      OR al.path = '/api/auth/change-password')`;
+  const [[{ activity_total = 0 }]] = await pool.query(
+    `SELECT COUNT(*) AS activity_total FROM audit_logs al WHERE ${activityFilter}`,
+    matchParams
+  );
+  const activityTotal = Number(activity_total);
+  const totalPages = Math.max(1, Math.ceil(activityTotal / ACTIVITY_PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, Number.parseInt(page, 10) || 1), totalPages);
+
   const [activity] = await pool.query(
     `SELECT al.id, al.action, al.path, al.outcome, al.status_code,
       al.ip_address, al.user_agent, al.created_at
      FROM audit_logs al
-     WHERE ${accountMatch}
-       AND (al.action IN ('Login', 'Logout', 'Password change')
-         OR al.path = '/api/auth/change-password')
+     WHERE ${activityFilter}
      ORDER BY al.created_at DESC, al.id DESC
-     LIMIT 12`,
-    matchParams
+     LIMIT ? OFFSET ?`,
+    [...matchParams, ACTIVITY_PAGE_SIZE, (currentPage - 1) * ACTIVITY_PAGE_SIZE]
   );
 
   return {
@@ -59,14 +69,22 @@ export async function getMemberSecurityData(userId) {
       failedLogins: Number(summary.failed_logins ?? 0),
       distinctIps: Number(summary.distinct_ips ?? 0),
     },
-    activity: activity.map((entry) => ({
-      id: String(entry.id),
-      type: entry.path === "/api/auth/change-password" ? "Password change" : entry.action,
-      outcome: entry.outcome,
-      statusCode: Number(entry.status_code),
-      ipAddress: entry.ip_address ?? "",
-      userAgent: entry.user_agent ?? "",
-      createdAt: entry.created_at,
-    })),
+    activity: {
+      data: activity.map((entry) => ({
+        id: String(entry.id),
+        type: entry.path === "/api/auth/change-password" ? "Password change" : entry.action,
+        outcome: entry.outcome,
+        statusCode: Number(entry.status_code),
+        ipAddress: entry.ip_address ?? "",
+        userAgent: entry.user_agent ?? "",
+        createdAt: entry.created_at,
+      })),
+      pagination: {
+        page: currentPage,
+        pageSize: ACTIVITY_PAGE_SIZE,
+        total: activityTotal,
+        totalPages,
+      },
+    },
   };
 }
