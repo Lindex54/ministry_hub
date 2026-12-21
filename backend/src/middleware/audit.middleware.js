@@ -8,6 +8,7 @@ function describeRequest(method, path) {
   let action = "Action";
   if (resource === "auth" && segments[1] === "login") action = "Login";
   else if (resource === "auth" && segments[1] === "logout") action = "Logout";
+  else if (resource === "auth" && segments[1] === "change-password") action = "Password change";
   else if (method === "GET") action = "View";
   else if (method === "POST") action = "Create";
   else if (["PATCH", "PUT"].includes(method)) action = "Update";

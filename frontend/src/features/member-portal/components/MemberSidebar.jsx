@@ -41,7 +41,7 @@ const navigation = [
     icon: UserRound,
     items: [
       { title: "My profile", href: "/member/profile", icon: UserRound },
-      { title: "Account & security", icon: LockKeyhole },
+      { title: "Account & security", href: "/member/security", icon: LockKeyhole },
     ],
   },
 ];
