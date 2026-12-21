@@ -160,7 +160,7 @@ export function MemberProfile() {
           <Card>
             <CardHeader><CardTitle>Personal information</CardTitle><CardDescription>Identity details maintained in your church membership record.</CardDescription></CardHeader>
             <CardContent className="grid gap-x-5 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-              <Detail icon={UserRound} label="Full legal name" value={`${member.firstName} ${member.lastName}`} />
+              <Detail icon={UserRound} label="Full name" value={`${member.firstName} ${member.lastName}`} />
               <Detail icon={UsersRound} label="Gender" value={member.gender} />
               <Detail icon={CalendarDays} label="Date of birth" value={formatDate(member.dateOfBirth)} />
               <Detail icon={MapPin} label="Location" value={locationName} />

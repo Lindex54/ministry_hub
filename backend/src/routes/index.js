@@ -17,6 +17,10 @@ import { locationsRouter } from "./locations.routes.js";
 import { auditLogsRouter } from "./audit-logs.routes.js";
 import { memberDashboardRouter } from "./member-dashboard.routes.js";
 import { memberProfileRouter } from "./member-profile.routes.js";
+import { memberAttendanceRouter } from "./member-attendance.routes.js";
+import { memberMinistriesRouter } from "./member-ministries.routes.js";
+import { memberVolunteerRouter } from "./member-volunteer.routes.js";
+import { memberAnnouncementsRouter } from "./member-announcements.routes.js";
 import { auditRequest } from "../middleware/audit.middleware.js";
 import { authenticate, identifyUser } from "../middleware/auth.middleware.js";
 import { requireStaff } from "../middleware/staffAccess.middleware.js";
@@ -59,6 +63,10 @@ router.use("/locations", authenticate, locationsRouter);
 router.use("/audit-logs", auditLogsRouter);
 router.use("/member-dashboard", memberDashboardRouter);
 router.use("/member-profile", memberProfileRouter);
+router.use("/member-attendance", memberAttendanceRouter);
+router.use("/member-ministries", memberMinistriesRouter);
+router.use("/member-volunteer-schedule", memberVolunteerRouter);
+router.use("/member-announcements", memberAnnouncementsRouter);
 
 // Remaining domain modules (attendance, evangelism,
 // services, events, ...) mount their routers

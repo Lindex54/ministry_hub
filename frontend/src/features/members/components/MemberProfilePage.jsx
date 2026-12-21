@@ -83,7 +83,7 @@ export function MemberProfilePage() {
         <Card>
           <CardHeader><CardTitle>Personal & contact</CardTitle><CardDescription>Identity and contact details.</CardDescription></CardHeader>
           <CardContent className="grid gap-x-5 sm:grid-cols-2">
-            <Detail label="Full legal name" value={`${member.firstName} ${member.lastName}`} icon={UsersRound} />
+            <Detail label="Full name" value={`${member.firstName} ${member.lastName}`} icon={UsersRound} />
             <Detail label="Preferred name" value={member.preferredName} icon={UsersRound} />
             <Detail label="Gender" value={member.gender} icon={UsersRound} />
             <Detail label="Date of birth" value={formatDate(member.dateOfBirth)} icon={CalendarDays} />

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BellRing, CalendarDays, ChevronRight, Church, CircleDollarSign, HandHeart,
-  LayoutDashboard, LockKeyhole, Network, Settings, UserRound, UsersRound,
+  BellRing, CalendarCheck2, CalendarDays, ChevronRight, Church, CircleDollarSign,
+  HandHeart, LayoutDashboard, LockKeyhole, Network, Settings, UserRound, UsersRound,
 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -21,16 +21,17 @@ const navigation = [
     icon: Church,
     defaultOpen: true,
     items: [
-      { title: "My ministries", icon: Network },
+      { title: "Attendance history", href: "/member/attendance", icon: CalendarCheck2 },
+      { title: "My ministries", href: "/member/ministries", icon: Network },
       { title: "Events & services", icon: CalendarDays },
-      { title: "Volunteer schedule", icon: UsersRound },
+      { title: "Volunteer schedule", href: "/member/volunteer-schedule", icon: UsersRound },
     ],
   },
   {
     title: "Connect & Care",
     icon: HandHeart,
     items: [
-      { title: "Announcements", icon: BellRing },
+      { title: "Announcements", href: "/member/announcements", icon: BellRing },
       { title: "Prayer & pastoral care", icon: HandHeart },
       { title: "Giving", icon: CircleDollarSign },
     ],
