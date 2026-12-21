@@ -23,7 +23,7 @@ const navigation = [
     items: [
       { title: "Attendance history", href: "/member/attendance", icon: CalendarCheck2 },
       { title: "My ministries", href: "/member/ministries", icon: Network },
-      { title: "Events & services", icon: CalendarDays },
+      { title: "Events & services", href: "/member/events", icon: CalendarDays },
       { title: "Volunteer schedule", href: "/member/volunteer-schedule", icon: UsersRound },
     ],
   },
@@ -32,8 +32,8 @@ const navigation = [
     icon: HandHeart,
     items: [
       { title: "Announcements", href: "/member/announcements", icon: BellRing },
-      { title: "Prayer & pastoral care", icon: HandHeart },
-      { title: "Giving", icon: CircleDollarSign },
+      { title: "Prayer & pastoral care", href: "/member/care", icon: HandHeart },
+      { title: "Giving", href: "/member/giving", icon: CircleDollarSign },
     ],
   },
   {
