@@ -7,8 +7,23 @@ export async function api(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, { ...options, headers });
 
   if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    throw new Error(body?.message ?? `API request failed with status ${response.status}`);
+    const responseText = await response.text().catch(() => "");
+    let body = null;
+    try {
+      body = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      // Development proxies and hosting providers can return an HTML error
+      // document while the API process is restarting. Do not expose it as the
+      // user-facing error message.
+    }
+
+    const fallbackMessage = response.status >= 500
+      ? "The server could not complete this request. Please try again in a moment."
+      : `Request failed with status ${response.status}.`;
+    const error = new Error(body?.message ?? fallbackMessage);
+    error.status = response.status;
+    error.details = body?.errors;
+    throw error;
   }
 
   if (response.status === 204) return null;

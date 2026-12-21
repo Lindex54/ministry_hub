@@ -112,9 +112,9 @@ export function UserSecurityDialog({ userId, open, onOpenChange }) {
 
   return <Dialog open={open} onOpenChange={handleOpenChange}>
     <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl" aria-describedby={undefined}>
-      <DialogHeader><DialogTitle>Account security check</DialogTitle></DialogHeader>
+      <DialogHeader className={showFullHistory ? "sr-only" : undefined}><DialogTitle>{showFullHistory ? `Login history for ${data?.user.name ?? "user"}` : "Account security check"}</DialogTitle></DialogHeader>
       {loading && !data ? <SecuritySkeleton /> : error ? <Alert variant="destructive"><XCircle /><AlertTitle>Could not load security information</AlertTitle><AlertDescription>{error.message ?? "Please try again."}</AlertDescription></Alert> : data ? <div className="space-y-6">
-        <section className="rounded-2xl border bg-gradient-to-br from-primary/10 via-background to-background p-5">
+        {!showFullHistory ? <><section className="rounded-2xl border bg-gradient-to-br from-primary/10 via-background to-background p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4"><span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">{initials || <UserRound />}</span><div><div className="flex flex-wrap items-center gap-2"><h3 className="text-xl font-bold">{data.user.name}</h3><Badge variant={data.user.status === "Active" ? "default" : "outline"}>{data.user.status}</Badge></div><p className="text-sm text-muted-foreground">{data.user.role || "No role assigned"}</p></div></div>
             <div className="text-left sm:text-right"><p className="text-xs text-muted-foreground">Last successful login</p><p className="text-sm font-semibold">{formatTimestamp(data.stats.lastSuccessfulLogin || data.user.lastLoginAt)}</p></div>
@@ -131,7 +131,7 @@ export function UserSecurityDialog({ userId, open, onOpenChange }) {
 
         <section><h3 className="mb-3 text-sm font-semibold">Login security summary</h3><div className="grid gap-3 sm:grid-cols-3"><Metric icon={ShieldCheck} label="Total attempts" value={data.stats.totalAttempts} /><Metric icon={CheckCircle2} label="Successful" value={data.stats.successful} tone="success" /><Metric icon={XCircle} label="Unsuccessful" value={data.stats.failed} tone="danger" /></div></section>
 
-        {data.stats.failed > 0 ? <Alert className="border-amber-500/30 bg-amber-500/5"><AlertTriangle className="text-amber-600" /><AlertTitle>Unsuccessful login activity detected</AlertTitle><AlertDescription>The latest unsuccessful attempt was {formatTimestamp(data.stats.lastFailedAttempt)}. Review the IP addresses and devices below for anything unfamiliar.</AlertDescription></Alert> : null}
+        {data.stats.failed > 0 ? <Alert className="border-amber-500/30 bg-amber-500/5"><AlertTriangle className="text-amber-600" /><AlertTitle>Unsuccessful login activity detected</AlertTitle><AlertDescription>The latest unsuccessful attempt was {formatTimestamp(data.stats.lastFailedAttempt)}. Review the IP addresses and devices below for anything unfamiliar.</AlertDescription></Alert> : null}</> : null}
 
         <section className="space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

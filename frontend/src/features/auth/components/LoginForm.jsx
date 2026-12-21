@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { getPostLoginPath } from "@/lib/auth-routing";
 import { useAuth } from "@/providers/AuthProvider";
 
 const loginSchema = z.object({
@@ -24,21 +25,30 @@ const loginSchema = z.object({
 export function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const { login } = useAuth();
+  const { login, user, loading, isAuthenticated } = useAuth();
   const router = useRouter();
   const form = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { identifier: "", password: "", rememberMe: false },
   });
 
+  useEffect(() => {
+    if (!loading && isAuthenticated) {
+      router.replace(getPostLoginPath(user));
+    }
+  }, [isAuthenticated, loading, router, user]);
+
   async function onSubmit(values) {
     setSubmitting(true);
     try {
-      await login(values.identifier, values.password);
+      const signedInUser = await login(values.identifier, values.password);
       toast.success("Signed in.");
-      router.push("/admin/dashboard");
+      router.replace(getPostLoginPath(signedInUser));
     } catch (error) {
-      toast.error(error.message ?? "Could not sign in.");
+      const message = error.status >= 500
+        ? "The sign-in service had a temporary problem. Please try again."
+        : error.message ?? "Could not sign in.";
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -50,7 +60,10 @@ export function LoginForm() {
         <span className="flex size-12 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/30">
           <Church className="size-6" />
         </span>
-        <h1 className="text-xl font-semibold text-sidebar-foreground">Welcome back</h1>
+        <div>
+          <h1 className="text-xl font-semibold text-sidebar-foreground">Welcome back</h1>
+          <p className="mt-1 text-sm text-sidebar-foreground/60">Sign in to continue to your workspace.</p>
+        </div>
       </div>
 
       <Card className="border-sidebar-border bg-card/95 shadow-2xl shadow-black/20 backdrop-blur">
@@ -109,7 +122,7 @@ export function LoginForm() {
             <Button
               type="submit"
               size="lg"
-              disabled={submitting}
+              disabled={submitting || loading || isAuthenticated}
               className="bg-gradient-to-r from-sidebar-primary to-accent text-primary-foreground hover:opacity-90"
             >
               {submitting ? <Loader2 className="animate-spin" /> : null}

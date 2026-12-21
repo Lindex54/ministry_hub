@@ -6,13 +6,19 @@ import { api } from "@/lib/api";
 export function useUsers() {
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
+  const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const reload = useCallback(() => {
     setLoading(true);
-    return Promise.all([api("/users"), api("/roles")])
-      .then(([userRows, roleRows]) => { setUsers(userRows); setRoles(roleRows); setError(null); })
+    return Promise.all([api("/users"), api("/roles"), api("/members")])
+      .then(([userRows, roleRows, memberRows]) => {
+        setUsers(userRows);
+        setRoles(roleRows);
+        setMembers(memberRows);
+        setError(null);
+      })
       .catch((requestError) => setError(requestError))
       .finally(() => setLoading(false));
   }, []);
@@ -22,6 +28,7 @@ export function useUsers() {
   return {
     users,
     roles,
+    members,
     loading,
     error,
     createUser: (values) => api.post("/users", values).then((result) => { reload(); return result; }),

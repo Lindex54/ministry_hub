@@ -23,14 +23,16 @@ const createUserSchema = z.object({
   username: z.string().trim().min(3, "Username must be at least 3 characters."),
   email: z.string().trim().min(1, "Email is required.").email("Enter a valid email address."),
   roleId: z.string().min(1, "Choose a role."),
+  memberId: z.string().optional(),
   password: z.string().trim().min(8, "Password must be at least 8 characters."),
 });
 
-export function CreateUserDialog({ roles, onCreate, onCreated }) {
+export function CreateUserDialog({ roles, members, onCreate, onCreated }) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const defaults = () => ({ name: "", username: "", email: "", roleId: roles[0]?.id ?? "", password: generatePassword() });
+  const defaults = () => ({ name: "", username: "", email: "", roleId: roles[0]?.id ?? "", memberId: "", password: generatePassword() });
   const form = useForm({ resolver: zodResolver(createUserSchema), defaultValues: defaults() });
+  const selectedRole = roles.find((role) => role.id === form.watch("roleId"));
 
   async function submit(values) {
     setSubmitting(true);
@@ -79,6 +81,23 @@ export function CreateUserDialog({ roles, onCreate, onCreated }) {
             </Select>
             {form.formState.errors.roleId ? <FieldError errors={[form.formState.errors.roleId]} /> : null}
           </Field>
+          {selectedRole?.name === "Member" ? (
+            <Field data-invalid={!!form.formState.errors.memberId}>
+              <FieldLabel htmlFor="user-member">Linked church member</FieldLabel>
+              <Select value={form.watch("memberId") || undefined} onValueChange={(value) => {
+                form.setValue("memberId", value);
+                const member = members.find((item) => item.id === value);
+                if (member) {
+                  form.setValue("name", `${member.firstName} ${member.lastName}`.trim());
+                  if (member.email) form.setValue("email", member.email);
+                }
+              }}>
+                <SelectTrigger id="user-member" className="w-full"><SelectValue placeholder="Choose a member record" /></SelectTrigger>
+                <SelectContent>{members.map((member) => <SelectItem key={member.id} value={member.id}>{member.firstName} {member.lastName} · {member.membershipNumber}</SelectItem>)}</SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">This controls whose private information appears in the member portal.</p>
+            </Field>
+          ) : null}
           <Field data-invalid={!!form.formState.errors.password}>
             <FieldLabel htmlFor="user-password">Temporary password</FieldLabel>
             <div className="flex gap-2">
@@ -104,14 +123,16 @@ const editUserSchema = z.object({
   username: z.string().trim().min(3, "Username must be at least 3 characters."),
   email: z.string().trim().min(1, "Email is required.").email("Enter a valid email address."),
   roleId: z.string().min(1, "Choose a role."),
+  memberId: z.string().optional(),
   status: z.enum(["Active", "Inactive"]),
 });
 
-export function EditUserDialog({ user, roles, onSave, trigger }) {
+export function EditUserDialog({ user, roles, members, onSave, trigger }) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const defaults = () => ({ name: user.name, username: user.username, email: user.email, roleId: user.roleId, status: user.status });
+  const defaults = () => ({ name: user.name, username: user.username, email: user.email, roleId: user.roleId, memberId: user.memberId ?? "", status: user.status });
   const form = useForm({ resolver: zodResolver(editUserSchema), defaultValues: defaults() });
+  const selectedRole = roles.find((role) => role.id === form.watch("roleId"));
 
   async function submit(values) {
     setSubmitting(true);
@@ -163,6 +184,15 @@ export function EditUserDialog({ user, roles, onSave, trigger }) {
               </Select>
             </Field>
           </div>
+          {selectedRole?.name === "Member" ? (
+            <Field data-invalid={!!form.formState.errors.memberId}>
+              <FieldLabel htmlFor="edit-user-member">Linked church member</FieldLabel>
+              <Select value={form.watch("memberId") || undefined} onValueChange={(value) => form.setValue("memberId", value)}>
+                <SelectTrigger id="edit-user-member" className="w-full"><SelectValue placeholder="Choose a member record" /></SelectTrigger>
+                <SelectContent>{members.map((member) => <SelectItem key={member.id} value={member.id}>{member.firstName} {member.lastName} · {member.membershipNumber}</SelectItem>)}</SelectContent>
+              </Select>
+            </Field>
+          ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={submitting}>{submitting ? <Loader2 className="animate-spin" /> : null}Save changes</Button>

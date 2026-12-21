@@ -15,8 +15,10 @@ import { usersRouter } from "./users.routes.js";
 import { rolesRouter } from "./roles.routes.js";
 import { locationsRouter } from "./locations.routes.js";
 import { auditLogsRouter } from "./audit-logs.routes.js";
+import { memberDashboardRouter } from "./member-dashboard.routes.js";
 import { auditRequest } from "../middleware/audit.middleware.js";
-import { identifyUser } from "../middleware/auth.middleware.js";
+import { authenticate, identifyUser } from "../middleware/auth.middleware.js";
+import { requireStaff } from "../middleware/staffAccess.middleware.js";
 
 export const router = Router();
 
@@ -41,19 +43,20 @@ router.get(
 
 router.use(identifyUser, auditRequest);
 
-router.use("/dashboard", dashboardRouter);
-router.use("/members", membersRouter);
-router.use("/branches", branchesRouter);
-router.use("/ministries", ministriesRouter);
-router.use("/visitors", visitorsRouter);
-router.use("/communications", communicationsRouter);
-router.use("/staff", staffRouter);
-router.use("/follow-up-tasks", followUpTasksRouter);
+router.use("/dashboard", authenticate, requireStaff, dashboardRouter);
+router.use("/members", authenticate, requireStaff, membersRouter);
+router.use("/branches", authenticate, requireStaff, branchesRouter);
+router.use("/ministries", authenticate, requireStaff, ministriesRouter);
+router.use("/visitors", authenticate, requireStaff, visitorsRouter);
+router.use("/communications", authenticate, requireStaff, communicationsRouter);
+router.use("/staff", authenticate, requireStaff, staffRouter);
+router.use("/follow-up-tasks", authenticate, requireStaff, followUpTasksRouter);
 router.use("/auth", authRouter);
 router.use("/users", usersRouter);
-router.use("/roles", rolesRouter);
-router.use("/locations", locationsRouter);
+router.use("/roles", authenticate, requireStaff, rolesRouter);
+router.use("/locations", authenticate, locationsRouter);
 router.use("/audit-logs", auditLogsRouter);
+router.use("/member-dashboard", memberDashboardRouter);
 
 // Remaining domain modules (attendance, evangelism,
 // services, events, ...) mount their routers

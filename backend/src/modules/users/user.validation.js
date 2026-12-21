@@ -10,6 +10,7 @@ export const createUserBody = z.object({
   username: usernameSchema,
   email: z.string().trim().min(1, "Email is required.").email("Enter a valid email address."),
   roleId: z.union([z.string(), z.number()]).optional(),
+  memberId: z.union([z.string(), z.number()]).optional().or(z.literal("")),
   password: z.string().trim().min(8, "Password must be at least 8 characters.").optional().or(z.literal("")),
 });
 
@@ -18,5 +19,6 @@ export const updateUserBody = z.object({
   username: usernameSchema.optional(),
   email: z.string().trim().email().optional(),
   roleId: z.union([z.string(), z.number()]).optional(),
+  memberId: z.union([z.string(), z.number()]).optional().or(z.literal("")),
   status: z.enum(["Active", "Inactive"]).optional(),
 });

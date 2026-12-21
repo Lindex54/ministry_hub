@@ -46,6 +46,7 @@ async function toApiUser(row) {
     username: row.username ?? "",
     email: row.email,
     role: role?.name ?? "",
+    memberId: row.member_id ? String(row.member_id) : "",
     permissions,
     status: row.status,
     location: await getUserLocation(row),
@@ -53,7 +54,7 @@ async function toApiUser(row) {
 }
 
 function tokenPayload(user) {
-  return { sub: user.id, name: user.name, role: user.role, permissions: user.permissions };
+  return { sub: user.id, name: user.name, role: user.role, memberId: user.memberId, permissions: user.permissions };
 }
 
 export async function loginWithPassword({ identifier, password }) {

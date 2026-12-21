@@ -15,7 +15,7 @@ import { useUsers } from "../useUsers";
 import { CreateUserDialog, EditUserDialog, TemporaryPasswordDialog } from "./UserDialogs";
 
 export function UsersPage() {
-  const { users, roles, error, createUser, updateUser, resetPassword, deleteUser } = useUsers();
+  const { users, roles, members, error, createUser, updateUser, resetPassword, deleteUser } = useUsers();
   const [temporaryPassword, setTemporaryPassword] = useState(null);
 
   const columns = useMemo(() => [
@@ -59,6 +59,7 @@ export function UsersPage() {
               <EditUserDialog
                 user={user}
                 roles={roles}
+                members={members}
                 onSave={updateUser}
                 trigger={<DropdownMenuItem onSelect={(event) => event.preventDefault()}><Pencil />Edit</DropdownMenuItem>}
               />
@@ -85,13 +86,13 @@ export function UsersPage() {
         );
       },
     },
-  ], [roles, updateUser, resetPassword, deleteUser]);
+  ], [roles, members, updateUser, resetPassword, deleteUser]);
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-8">
       <PageHeader
         title="Users & Roles"
-        actions={<CreateUserDialog roles={roles} onCreate={createUser} onCreated={(result) => setTemporaryPassword({ userName: result.user.name, password: result.temporaryPassword })} />}
+        actions={<CreateUserDialog roles={roles} members={members} onCreate={createUser} onCreated={(result) => setTemporaryPassword({ userName: result.user.name, password: result.temporaryPassword })} />}
       />
       {error ? (
         <Alert variant="destructive">

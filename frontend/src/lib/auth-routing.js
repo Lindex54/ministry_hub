@@ -1,0 +1,14 @@
+const ROLE_LANDING_PAGES = [
+  { roles: ["member"], path: "/member/dashboard" },
+  { roles: ["evangelist", "evangelism"], path: "/evangelism" },
+  { roles: ["follow-up worker", "follow up worker", "church worker"], path: "/follow-ups" },
+  { roles: ["communications officer", "communications"], path: "/communications" },
+  { roles: ["membership officer", "membership"], path: "/members" },
+  { roles: ["administrator", "admin", "pastor", "senior pastor", "branch pastor"], path: "/admin/dashboard" },
+];
+
+export function getPostLoginPath(user) {
+  const role = user?.role?.trim().toLowerCase() ?? "";
+  const match = ROLE_LANDING_PAGES.find((entry) => entry.roles.includes(role));
+  return match?.path ?? "/admin/dashboard";
+}

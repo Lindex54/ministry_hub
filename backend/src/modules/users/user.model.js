@@ -1,7 +1,7 @@
 import { getPool } from "../../config/database.js";
 
 const COLUMNS = [
-  "name", "username", "email", "password_hash", "role_id", "staff_id", "status", "last_login_at",
+  "name", "username", "email", "password_hash", "role_id", "staff_id", "member_id", "status", "last_login_at",
   "district_id", "county_id", "sub_county_id", "parish_id", "village_id",
 ];
 
@@ -27,6 +27,11 @@ export async function findUserByEmail(email) {
 
 export async function findUserByUsername(username) {
   const [rows] = await getPool().query("SELECT * FROM users WHERE username = ?", [username]);
+  return rows[0] ?? null;
+}
+
+export async function findUserByMemberId(memberId) {
+  const [rows] = await getPool().query("SELECT * FROM users WHERE member_id = ?", [memberId]);
   return rows[0] ?? null;
 }
 
