@@ -3,7 +3,7 @@ import { LoginForm } from "@/features/auth/components/LoginForm";
 
 export const metadata = {
   title: "Sign in | Ministry Hub",
-  description: "Sign in to Ministry Hub to manage your church community.",
+  description: "Sign in to Ministry Hub, the secure shared workspace for church communities.",
 };
 
 export default function HomePage() {
@@ -15,7 +15,7 @@ export default function HomePage() {
       />
 
       <div className="relative mx-auto grid min-h-dvh w-full max-w-7xl lg:grid-cols-[1.15fr_0.85fr]">
-        <section className="hidden flex-col justify-between border-r border-sidebar-border/70 px-12 py-10 lg:flex xl:px-16 xl:py-14">
+        <section className="hidden flex-col border-r border-sidebar-border/70 px-12 py-10 lg:flex xl:px-16 xl:py-14">
           <div className="flex items-center gap-3 text-sidebar-foreground">
             <span className="flex size-10 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/25">
               <Church className="size-5" />
@@ -26,14 +26,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="max-w-xl space-y-8">
+          <div className="my-auto max-w-xl space-y-8">
             <div className="space-y-4">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sidebar-primary">Serve with clarity</p>
               <h1 className="text-4xl font-bold leading-tight tracking-tight text-sidebar-foreground xl:text-5xl">
-                One place to care for your church community.
+                One place to connect and care for the church community.
               </h1>
               <p className="max-w-lg text-base leading-7 text-sidebar-foreground/65">
-                Keep members, visitors, ministries, attendance, follow-ups, and communications connected in one secure workspace.
+                Bringing church communities, ministries, events, care, and communication together in one secure workspace.
               </p>
             </div>
 
@@ -44,7 +44,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          <p className="text-xs text-sidebar-foreground/45">Built to support every ministry team and church branch.</p>
         </section>
 
         <section className="flex min-h-dvh items-center justify-center px-4 py-10 sm:px-8 lg:px-12">
