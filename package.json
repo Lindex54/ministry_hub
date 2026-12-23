@@ -15,10 +15,9 @@
     "db:seed": "npm run db:seed --workspace backend"
   },
   "dependencies": {
-    "next": "^16.0.0"
+    "next": "16.5.3"
   },
   "engines": {
     "node": ">=20 <25"
   }
 }
-

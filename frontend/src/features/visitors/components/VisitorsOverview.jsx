@@ -15,6 +15,15 @@ import { useAttendance } from "@/features/attendance/AttendanceProvider";
 import { getFirstVisit, getFollowUpStatus, getLatestVisit, getVisitType, getVisitorName } from "../data/visitors.mock";
 import { VisitorsTable } from "./VisitorsTable";
 
+function formatCsvCell(value) {
+  let text = String(value ?? "");
+
+  // Prevent spreadsheet applications from interpreting exported user data as formulas.
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
 export function VisitorsOverview() {
   const { visitors: sourceVisitors, loading, error } = useVisitors();
   const { getPersonTasks } = useOutreach();
@@ -27,48 +36,30 @@ export function VisitorsOverview() {
     pending: visitors.filter((visitor) => ["Pending", "In Progress"].includes(getFollowUpStatus(visitor))).length,
   };
 
-  async function exportVisitors() {
+  function exportVisitors() {
     if (!visitors.length) { toast.info("There are no visitor records to export yet."); return; }
-    const ExcelJS = (await import("exceljs")).default;
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = "Ministry Hub";
-    workbook.created = new Date();
-
-    const sheet = workbook.addWorksheet("Visitors");
-    sheet.columns = [
-      { header: "Name", key: "name", width: 24 },
-      { header: "Phone", key: "phone", width: 18 },
-      { header: "Email", key: "email", width: 28 },
-      { header: "Visit type", key: "visitType", width: 14 },
-      { header: "First visit", key: "firstVisit", width: 14 },
-      { header: "Last visit", key: "lastVisit", width: 14 },
-      { header: "Latest service", key: "latestService", width: 22 },
-      { header: "Follow-up status", key: "followUpStatus", width: 18 },
+    const rows = [
+      ["Name", "Phone", "Email", "Visit type", "First visit", "Last visit", "Latest service", "Follow-up status"],
+      ...visitors.map((visitor) => [
+        getVisitorName(visitor),
+        visitor.phone,
+        visitor.email,
+        getVisitType(visitor),
+        getFirstVisit(visitor)?.date ?? "",
+        getLatestVisit(visitor)?.date ?? "",
+        getLatestVisit(visitor)?.service ?? "",
+        getFollowUpStatus(visitor),
+      ]),
     ];
-    sheet.getRow(1).font = { bold: true };
-
-    for (const visitor of visitors) {
-      sheet.addRow({
-        name: getVisitorName(visitor),
-        phone: visitor.phone,
-        email: visitor.email,
-        visitType: getVisitType(visitor),
-        firstVisit: getFirstVisit(visitor)?.date ?? "",
-        lastVisit: getLatestVisit(visitor)?.date ?? "",
-        latestService: getLatestVisit(visitor)?.service ?? "",
-        followUpStatus: getFollowUpStatus(visitor),
-      });
-    }
-
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const csv = `\uFEFF${rows.map((row) => row.map(formatCsvCell).join(",")).join("\r\n")}`;
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `ministry-hub-visitors-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    link.download = `ministry-hub-visitors-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
-    toast.success("Visitor records exported to Excel.");
+    toast.success("Visitor records exported to CSV.");
   }
 
   return (
@@ -77,7 +68,7 @@ export function VisitorsOverview() {
         title="Visitors"
         description="Welcome visitors, record their attendance, and coordinate thoughtful follow-up."
         actions={<>
-          <Button variant="outline" className="border-primary/30 text-foreground hover:border-primary/60 hover:bg-primary/10 hover:text-foreground dark:hover:bg-primary/15" onClick={exportVisitors}><FileSpreadsheet />Export to Excel</Button>
+          <Button variant="outline" className="border-primary/30 text-foreground hover:border-primary/60 hover:bg-primary/10 hover:text-foreground dark:hover:bg-primary/15" onClick={exportVisitors}><FileSpreadsheet />Export to CSV</Button>
           <Button asChild><Link href="/visitors/new"><UserPlus />Register visitor</Link></Button>
         </>}
       />
