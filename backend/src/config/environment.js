@@ -51,7 +51,7 @@ export const environment = {
     port: Number(process.env.SMTP_PORT ?? 465),
     secure: parseBoolean(process.env.SMTP_SECURE, true),
     user: process.env.SMTP_USER ?? "",
-    password: process.env.SMTP_PASSWORD ?? "",
+    password: process.env.SMTP_APP_PASSWORD?.replace(/\s+/g, "") ?? process.env.SMTP_PASSWORD ?? "",
     fromEmail: process.env.SMTP_FROM_EMAIL ?? process.env.SMTP_USER ?? "",
     fromName: process.env.SMTP_FROM_NAME ?? "Ministry Hub",
     replyTo: process.env.SMTP_REPLY_TO || undefined,

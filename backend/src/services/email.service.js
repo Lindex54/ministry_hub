@@ -47,7 +47,7 @@ function getEmailService() {
   if (!isEmailConfigured()) {
     throw new Error(
       "SMTP is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, " +
-      "SMTP_PASSWORD, and SMTP_FROM_EMAIL."
+      "SMTP_APP_PASSWORD, and SMTP_FROM_EMAIL."
     );
   }
 
