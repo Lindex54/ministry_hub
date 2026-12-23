@@ -63,7 +63,7 @@ const navigation = [
     items: [
       { title: "Communications", href: "/communications", icon: BellRing },
       { title: "Reports", href: "/reports", icon: ChartNoAxesCombined },
-      { title: "Users & Roles", href: "/users", icon: ShieldCheck },
+      { title: "Staff & Access", href: "/staff-access", icon: ShieldCheck },
       { title: "System Logs", href: "/admin/logs", icon: ScrollText },
     ],
   },
