@@ -77,9 +77,14 @@ export function AppSidebar(props) {
   const dashboardHref = getPostLoginPath(user);
   const normalizedRole = user?.role?.trim().toLowerCase() ?? "";
   const canViewSystemLogs = ["administrator", "admin", "system administrator"].includes(normalizedRole);
+  const canManageStaff = ["administrator", "admin", "system administrator", "church administrator", "church admin"].includes(normalizedRole);
   const visibleNavigation = navigation.map((entry) => entry.items ? {
     ...entry,
-    items: entry.items.filter((item) => item.title !== "System Logs" || canViewSystemLogs),
+    items: entry.items.filter((item) => {
+      if (item.title === "System Logs") return canViewSystemLogs;
+      if (item.title === "Staff & Access") return canManageStaff;
+      return true;
+    }),
   } : entry);
 
   return (

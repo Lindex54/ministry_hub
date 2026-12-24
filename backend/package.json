@@ -11,6 +11,7 @@
     "db:test": "node src/db/check-connection.js",
     "db:migrate": "node src/db/migrate.js up",
     "db:migrate:status": "node src/db/migrate.js status",
+    "db:seed:branch-admin": "node src/db/seed-branch-admin-user.mjs",
     "db:seed:church-admin": "node src/db/seed-church-admin-user.mjs",
     "db:seed:reference": "node src/db/seed-reference-data.mjs",
     "db:seed:sample": "node src/db/seed-sample-data.mjs",
