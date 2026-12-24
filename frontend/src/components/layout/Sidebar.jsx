@@ -76,16 +76,20 @@ export function AppSidebar(props) {
   const { user } = useAuth();
   const dashboardHref = getPostLoginPath(user);
   const normalizedRole = user?.role?.trim().toLowerCase() ?? "";
+  const isRegistrationUsher = ["registration usher", "registration user"].includes(normalizedRole);
   const canViewSystemLogs = ["administrator", "admin", "system administrator"].includes(normalizedRole);
   const canManageStaff = ["administrator", "admin", "system administrator", "church administrator", "church admin"].includes(normalizedRole);
-  const visibleNavigation = navigation.map((entry) => entry.items ? {
-    ...entry,
-    items: entry.items.filter((item) => {
-      if (item.title === "System Logs") return canViewSystemLogs;
-      if (item.title === "Staff & Access") return canManageStaff;
-      return true;
-    }),
-  } : entry);
+  const visibleNavigation = navigation
+    .map((entry) => entry.items ? {
+      ...entry,
+      items: entry.items.filter((item) => {
+        if (isRegistrationUsher) return ["Members", "Visitors"].includes(item.title);
+        if (item.title === "System Logs") return canViewSystemLogs;
+        if (item.title === "Staff & Access") return canManageStaff;
+        return true;
+      }),
+    } : entry)
+    .filter((entry) => !entry.items || entry.items.length > 0);
 
   return (
     <ShadcnSidebar variant="sidebar" collapsible="icon" {...props}>

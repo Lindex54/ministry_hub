@@ -6,6 +6,7 @@ const ROLE_LANDING_PAGES = [
   { roles: ["membership officer", "membership"], path: "/members" },
   { roles: ["church administrator", "church admin"], path: "/church-admin/dashboard" },
   { roles: ["branch administrator", "branch admin"], path: "/branch-admin/dashboard" },
+  { roles: ["registration usher", "registration user"], path: "/registration-usher/dashboard" },
   { roles: ["administrator", "admin", "pastor", "senior pastor", "branch pastor"], path: "/admin/dashboard" },
 ];
 
