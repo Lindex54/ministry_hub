@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getPostLoginPath } from "@/lib/auth-routing";
+import { useAuth } from "@/providers/AuthProvider";
 import {
   BellRing,
   CalendarDays,
@@ -71,6 +73,14 @@ const navigation = [
 
 export function AppSidebar(props) {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const dashboardHref = getPostLoginPath(user);
+  const normalizedRole = user?.role?.trim().toLowerCase() ?? "";
+  const canViewSystemLogs = ["administrator", "admin", "system administrator"].includes(normalizedRole);
+  const visibleNavigation = navigation.map((entry) => entry.items ? {
+    ...entry,
+    items: entry.items.filter((item) => item.title !== "System Logs" || canViewSystemLogs),
+  } : entry);
 
   return (
     <ShadcnSidebar variant="sidebar" collapsible="icon" {...props}>
@@ -98,9 +108,10 @@ export function AppSidebar(props) {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navigation.map((entry) => {
+              {visibleNavigation.map((entry) => {
                 if (!entry.items) {
-                  const isActive = pathname === entry.href || pathname.startsWith(`${entry.href}/`);
+                  const href = entry.title === "Dashboard" ? dashboardHref : entry.href;
+                  const isActive = pathname === href || pathname.startsWith(`${href}/`);
                   return (
                     <SidebarMenuItem key={entry.title}>
                       <SidebarMenuButton
@@ -109,7 +120,7 @@ export function AppSidebar(props) {
                         tooltip={entry.title}
                         className="h-10 rounded-lg data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:shadow-md data-[active=true]:shadow-primary/20"
                       >
-                        <Link href={entry.href}>
+                        <Link href={href}>
                           <entry.icon />
                           <span>{entry.title}</span>
                         </Link>

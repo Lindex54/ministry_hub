@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import {
   Building2,
   CheckCircle2,
@@ -13,11 +16,22 @@ import {
   UserPlus,
   UsersRound,
 } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader, ResponsiveGrid } from "@/components/shared/PageHeader";
 import { StatCard } from "@/components/shared/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -36,7 +50,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const staffAccounts = [
+const initialStaffAccounts = [
   { id: 1, name: "Daniel Okello", username: "daniel.okello", role: "System Administrator", branch: "All branches", status: "Active", initials: "DO" },
   { id: 2, name: "Sarah Namukasa", username: "sarah.namukasa", role: "Church Administrator", branch: "All branches", status: "Active", initials: "SN" },
   { id: 3, name: "Moses Kato", username: "moses.kato", role: "Branch Administrator", branch: "Central Campus", status: "Active", initials: "MK" },
@@ -82,7 +96,18 @@ const branchAssignments = [
   { branch: "Entebbe Branch", lead: "Not assigned", officers: ["Esther Auma"], total: 1 },
 ];
 
+const createStaffSchema = z.object({
+  name: z.string().trim().min(2, "Enter the staff member's full name."),
+  email: z.string().trim().email("Enter a valid email address."),
+  phone: z.string().trim().min(7, "Enter a valid phone number."),
+  username: z.string().trim().min(3, "Username must be at least 3 characters."),
+  role: z.string().min(1, "Choose an access role."),
+  branch: z.string().min(1, "Choose a branch assignment."),
+  temporaryPassword: z.string().min(8, "Temporary password must be at least 8 characters."),
+});
+
 export function StaffAccessPage() {
+  const [staff, setStaff] = useState(initialStaffAccounts);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [branchFilter, setBranchFilter] = useState("all");
@@ -90,28 +115,52 @@ export function StaffAccessPage() {
   const filteredStaff = useMemo(() => {
     const term = search.trim().toLowerCase();
 
-    return staffAccounts.filter((staff) => {
-      const matchesSearch = !term || [staff.name, staff.username, staff.role, staff.branch]
+    return staff.filter((staffMember) => {
+      const matchesSearch = !term || [staffMember.name, staffMember.username, staffMember.role, staffMember.branch]
         .some((value) => value.toLowerCase().includes(term));
-      const matchesRole = roleFilter === "all" || staff.role === roleFilter;
-      const matchesBranch = branchFilter === "all" || staff.branch === branchFilter;
+      const matchesRole = roleFilter === "all" || staffMember.role === roleFilter;
+      const matchesBranch = branchFilter === "all" || staffMember.branch === branchFilter;
       return matchesSearch && matchesRole && matchesBranch;
     });
-  }, [branchFilter, roleFilter, search]);
+  }, [branchFilter, roleFilter, search, staff]);
+
+  const branchCoverage = useMemo(() => branchAssignments.map((assignment) => {
+    const assignedStaff = staff.filter((staffMember) => staffMember.branch === assignment.branch);
+    const administrator = assignedStaff.find((staffMember) => staffMember.role === "Branch Administrator");
+    return {
+      branch: assignment.branch,
+      lead: administrator?.name ?? "Not assigned",
+      officers: assignedStaff.filter((staffMember) => staffMember.role === "Registration Usher").map((staffMember) => staffMember.name),
+      total: assignedStaff.length,
+    };
+  }), [staff]);
+
+  function addStaffAccount(values) {
+    const initials = values.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
+    setStaff((current) => [{
+      id: `preview-${Date.now()}`,
+      name: values.name,
+      username: values.username,
+      role: values.role,
+      branch: values.branch,
+      status: "Active",
+      initials,
+    }, ...current]);
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-8">
       <PageHeader
         title="Staff & Access"
         description="Organize administrators and branch staff, define their responsibilities, and control where they can work."
-        actions={<Button disabled className="disabled:bg-primary disabled:text-primary-foreground disabled:opacity-100" title="Account creation will be enabled with the functionality phase"><UserPlus />Add staff account</Button>}
+        actions={<CreateStaffDialog onCreate={addStaffAccount} />}
       />
 
       <ResponsiveGrid>
-        <StatCard title="Staff accounts" value="6" detail="Across all church branches" icon={UsersRound} />
-        <StatCard title="Active staff" value="5" detail="Currently permitted to sign in" icon={CheckCircle2} />
-        <StatCard title="Access roles" value="4" detail="Defined responsibility levels" icon={KeyRound} />
-        <StatCard title="Assigned branches" value="3" detail="Branches with on-ground staff" icon={Building2} />
+        <StatCard title="Staff accounts" value={String(staff.length)} detail="Across all church branches" icon={UsersRound} />
+        <StatCard title="Active staff" value={String(staff.filter((staffMember) => staffMember.status === "Active").length)} detail="Currently permitted to sign in" icon={CheckCircle2} />
+        <StatCard title="Access roles" value={String(roles.length)} detail="Defined responsibility levels" icon={KeyRound} />
+        <StatCard title="Assigned branches" value={String(branchCoverage.filter((branch) => branch.total > 0).length)} detail="Branches with on-ground staff" icon={Building2} />
       </ResponsiveGrid>
 
       <Tabs defaultValue="staff" className="gap-6">
@@ -145,7 +194,7 @@ export function StaffAccessPage() {
                   <SelectContent>
                     <SelectItem value="all">All branches</SelectItem>
                     <SelectItem value="All branches">Church-wide access</SelectItem>
-                    {branchAssignments.map((item) => <SelectItem key={item.branch} value={item.branch}>{item.branch}</SelectItem>)}
+                    {branchCoverage.map((item) => <SelectItem key={item.branch} value={item.branch}>{item.branch}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -185,7 +234,7 @@ export function StaffAccessPage() {
                   </TableBody>
                 </Table>
               </div>
-              <p className="text-xs text-muted-foreground">Showing {filteredStaff.length} of {staffAccounts.length} staff accounts</p>
+              <p className="text-xs text-muted-foreground">Showing {filteredStaff.length} of {staff.length} staff accounts</p>
             </CardContent>
           </Card>
         </TabsContent>
@@ -194,6 +243,7 @@ export function StaffAccessPage() {
           <div className="grid gap-5 md:grid-cols-2">
             {roles.map((role) => {
               const Icon = role.icon;
+              const roleUsers = staff.filter((staffMember) => staffMember.role === role.title).length;
               return (
                 <Card key={role.title} className="overflow-hidden">
                   <CardHeader className="border-b">
@@ -202,7 +252,7 @@ export function StaffAccessPage() {
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="size-5" /></span>
                         <div><CardTitle>{role.title}</CardTitle><CardDescription className="mt-1 leading-5">{role.description}</CardDescription></div>
                       </div>
-                      <Badge variant="outline">{role.users} {role.users === 1 ? "account" : "accounts"}</Badge>
+                      <Badge variant="outline">{roleUsers} {roleUsers === 1 ? "account" : "accounts"}</Badge>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-3 pt-5">
@@ -226,7 +276,7 @@ export function StaffAccessPage() {
                 <Table>
                   <TableHeader><TableRow><TableHead>Church branch</TableHead><TableHead>Branch administrator</TableHead><TableHead>Registration ushers</TableHead><TableHead>Total staff</TableHead><TableHead className="text-right">Assignment</TableHead></TableRow></TableHeader>
                   <TableBody>
-                    {branchAssignments.map((item) => (
+                    {branchCoverage.map((item) => (
                       <TableRow key={item.branch}>
                         <TableCell><span className="flex items-center gap-3 font-semibold"><span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Building2 className="size-4" /></span>{item.branch}</span></TableCell>
                         <TableCell className={item.lead === "Not assigned" ? "text-amber-500" : ""}>{item.lead}</TableCell>
@@ -249,4 +299,121 @@ export function StaffAccessPage() {
 function StatusBadge({ status }) {
   const active = status === "Active";
   return <Badge variant="outline" className={active ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500" : "border-muted-foreground/20 bg-muted text-muted-foreground"}><span className={`size-1.5 rounded-full ${active ? "bg-emerald-500" : "bg-muted-foreground"}`} />{status}</Badge>;
+}
+
+function CreateStaffDialog({ onCreate }) {
+  const [open, setOpen] = useState(false);
+  const form = useForm({
+    resolver: zodResolver(createStaffSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      username: "",
+      role: "",
+      branch: "",
+      temporaryPassword: "",
+    },
+  });
+  const selectedRole = form.watch("role");
+  const hasChurchWideAccess = ["System Administrator", "Church Administrator"].includes(selectedRole);
+
+  function changeOpen(nextOpen) {
+    setOpen(nextOpen);
+    if (!nextOpen) form.reset();
+  }
+
+  function selectRole(role) {
+    form.setValue("role", role, { shouldValidate: true });
+    if (["System Administrator", "Church Administrator"].includes(role)) {
+      form.setValue("branch", "All branches", { shouldValidate: true });
+    } else if (form.getValues("branch") === "All branches") {
+      form.setValue("branch", "", { shouldValidate: true });
+    }
+  }
+
+  function submit(values) {
+    onCreate(values);
+    toast.success(`${values.name} added to the interface preview.`, {
+      description: "This account has not been saved to the database.",
+    });
+    changeOpen(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogTrigger asChild>
+        <Button><UserPlus />Add staff account</Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add staff account</DialogTitle>
+          <DialogDescription>Enter the staff member&apos;s sign-in details, access role, and church assignment.</DialogDescription>
+        </DialogHeader>
+
+        <form className="space-y-5" onSubmit={form.handleSubmit(submit)} noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field data-invalid={Boolean(form.formState.errors.name)}>
+              <FieldLabel htmlFor="staff-name">Full name</FieldLabel>
+              <Input id="staff-name" placeholder="e.g. Sarah Namukasa" {...form.register("name")} />
+              {form.formState.errors.name ? <FieldError errors={[form.formState.errors.name]} /> : null}
+            </Field>
+            <Field data-invalid={Boolean(form.formState.errors.phone)}>
+              <FieldLabel htmlFor="staff-phone">Phone number</FieldLabel>
+              <Input id="staff-phone" type="tel" placeholder="e.g. 0772 123 456" {...form.register("phone")} />
+              {form.formState.errors.phone ? <FieldError errors={[form.formState.errors.phone]} /> : null}
+            </Field>
+          </div>
+
+          <Field data-invalid={Boolean(form.formState.errors.email)}>
+            <FieldLabel htmlFor="staff-email">Email address</FieldLabel>
+            <Input id="staff-email" type="email" placeholder="name@example.com" {...form.register("email")} />
+            {form.formState.errors.email ? <FieldError errors={[form.formState.errors.email]} /> : null}
+          </Field>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field data-invalid={Boolean(form.formState.errors.username)}>
+              <FieldLabel htmlFor="staff-username">Username</FieldLabel>
+              <Input id="staff-username" autoComplete="off" placeholder="e.g. sarah.namukasa" {...form.register("username")} />
+              {form.formState.errors.username ? <FieldError errors={[form.formState.errors.username]} /> : null}
+            </Field>
+            <Field data-invalid={Boolean(form.formState.errors.temporaryPassword)}>
+              <FieldLabel htmlFor="staff-password">Temporary password</FieldLabel>
+              <Input id="staff-password" type="password" autoComplete="new-password" placeholder="At least 8 characters" {...form.register("temporaryPassword")} />
+              {form.formState.errors.temporaryPassword ? <FieldError errors={[form.formState.errors.temporaryPassword]} /> : null}
+            </Field>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field data-invalid={Boolean(form.formState.errors.role)}>
+              <FieldLabel htmlFor="staff-role">Access role</FieldLabel>
+              <Select value={selectedRole || undefined} onValueChange={selectRole}>
+                <SelectTrigger id="staff-role" className="w-full"><SelectValue placeholder="Choose a role" /></SelectTrigger>
+                <SelectContent>{roles.map((role) => <SelectItem key={role.title} value={role.title}>{role.title}</SelectItem>)}</SelectContent>
+              </Select>
+              {form.formState.errors.role ? <FieldError errors={[form.formState.errors.role]} /> : null}
+            </Field>
+            <Field data-invalid={Boolean(form.formState.errors.branch)}>
+              <FieldLabel htmlFor="staff-branch">Branch assignment</FieldLabel>
+              <Select
+                value={form.watch("branch") || undefined}
+                onValueChange={(branch) => form.setValue("branch", branch, { shouldValidate: true })}
+                disabled={!selectedRole || hasChurchWideAccess}
+              >
+                <SelectTrigger id="staff-branch" className="w-full"><SelectValue placeholder={hasChurchWideAccess ? "All branches" : "Choose a branch"} /></SelectTrigger>
+                <SelectContent>{branchAssignments.map((item) => <SelectItem key={item.branch} value={item.branch}>{item.branch}</SelectItem>)}</SelectContent>
+              </Select>
+              {hasChurchWideAccess ? <p className="text-xs text-muted-foreground">This role automatically has church-wide access.</p> : null}
+              {form.formState.errors.branch ? <FieldError errors={[form.formState.errors.branch]} /> : null}
+            </Field>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => changeOpen(false)}>Cancel</Button>
+            <Button type="submit"><UserPlus />Add staff account</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }
