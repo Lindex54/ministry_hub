@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { Eye, ClipboardCheck } from "lucide-react";
-import { toast } from "sonner";
 import { DataTable } from "@/components/tables/DataTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ const columns = [
   { accessorKey: "date", header: "Date" },
   { accessorKey: "attendance", header: "Attendance", cell: ({ row }) => <span className="font-bold tabular-nums">{row.original.attendance.toLocaleString("en-US")}</span> },
   { accessorKey: "status", header: "Status", cell: ({ row }) => <Badge variant="secondary" className={row.original.status === "Completed" ? "gap-1.5 border-0 bg-success/10 text-success" : "gap-1.5 border-0 bg-primary/10 text-primary"}><span className="size-1.5 rounded-full bg-current" />{row.original.status}</Badge> },
-  { id: "action", enableSorting: false, header: "Action", cell: ({ row }) => <Button variant="ghost" size="sm" onClick={() => toast.info(`${row.original.service}: ${row.original.attendance} attendees. Demonstration record.`)}><Eye />View</Button> },
+  { id: "action", enableSorting: false, header: "Action", cell: () => <Button asChild variant="ghost" size="sm"><Link href="/attendance"><Eye />View</Link></Button> },
 ];
 
 export function RecentAttendance({ data }) {

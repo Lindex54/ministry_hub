@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DateRangePicker } from "@/components/shared/DateRangePicker";
 import { FadeIn } from "@/components/shared/Motion";
@@ -24,18 +25,23 @@ function getDefaultDashboardRange() {
 }
 
 function toDateParam(date) {
-  return date.toISOString().slice(0, 10);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export function DashboardOverview() {
   const [dateRange, setDateRange] = useState(getDefaultDashboardRange);
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState(null);
+  const [requestVersion, setRequestVersion] = useState(0);
 
   useEffect(() => {
     if (!dateRange?.from || !dateRange?.to) return undefined;
     let cancelled = false;
     setError(null);
+    setDashboard(null);
     const params = new URLSearchParams({ from: toDateParam(dateRange.from), to: toDateParam(dateRange.to) });
 
     api(`/dashboard?${params.toString()}`)
@@ -43,20 +49,20 @@ export function DashboardOverview() {
       .catch((requestError) => { if (!cancelled) setError(requestError); });
 
     return () => { cancelled = true; };
-  }, [dateRange]);
+  }, [dateRange, requestVersion]);
 
   return (
     <div className="material-dashboard mx-auto flex w-full max-w-[1600px] flex-col gap-8">
       <PageHeader
-        title="Your church, at a glance"
-        description="Welcome back. Here’s what’s happening in your community."
+        title="System administration overview"
+        description="Monitor church-wide people, attendance, care, events, and operational activity."
         actions={<DateRangePicker value={dateRange} onChange={(range) => range?.from && range?.to && setDateRange(range)} />}
       />
 
       {error ? (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          <AlertTriangle className="size-4 shrink-0" />
-          <span>Could not load live dashboard data from the API. Check that the backend server is running.</span>
+        <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
+          <span className="flex items-center gap-2"><AlertTriangle className="size-4 shrink-0" />Could not load live dashboard data. {error.message}</span>
+          <Button variant="outline" size="sm" onClick={() => setRequestVersion((value) => value + 1)}><RefreshCw />Try again</Button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -65,7 +71,7 @@ export function DashboardOverview() {
         </div>
       )}
 
-      {!dashboard ? (
+      {error ? null : !dashboard ? (
         <DashboardSkeleton />
       ) : (
         <>

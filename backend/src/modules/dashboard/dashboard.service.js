@@ -1,4 +1,5 @@
 import { getPool } from "../../config/database.js";
+import { AppError } from "../../utils/AppError.js";
 import { listUpcomingEvents } from "../events/event.model.js";
 
 const DAY_MS = 86400000;
@@ -46,8 +47,22 @@ function getRangeKey(from, to) {
 }
 
 export function resolveRange(fromParam, toParam) {
-  const to = toParam ? toDateOnly(toParam) : toDateOnly(new Date());
-  const from = fromParam ? toDateOnly(fromParam) : addDays(to, -29);
+  const parseParameter = (value, name) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
+      throw AppError.badRequest(`${name} must use YYYY-MM-DD format.`);
+    }
+    const date = toDateOnly(value);
+    if (Number.isNaN(date.getTime()) || formatISO(date) !== value) {
+      throw AppError.badRequest(`${name} must be a valid calendar date.`);
+    }
+    return date;
+  };
+
+  const to = toParam ? parseParameter(toParam, "to") : toDateOnly(new Date());
+  const from = fromParam ? parseParameter(fromParam, "from") : addDays(to, -29);
+  if (from.getTime() > to.getTime()) {
+    throw AppError.badRequest("from must be on or before to.");
+  }
   return { from, to, key: getRangeKey(from, to) };
 }
 
